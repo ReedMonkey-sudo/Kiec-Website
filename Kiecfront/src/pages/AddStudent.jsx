@@ -1,24 +1,31 @@
-import { useState } from 'react'
+import { useState } from "react";
 
 export default function AddStudent({ addStudent, setPage }) {
-  const [name, setName] = useState('')
-  const [email, setEmail] = useState('')
-  const [course, setCourse] = useState('')
-  const [error, setError] = useState('')
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [email, setEmail] = useState("");
+  const [course, setCourse] = useState("");
+  const [error, setError] = useState("");
 
-  const handleSubmit = (e) => {
-    e.preventDefault()
-    if (!name || !email || !course) {
-      setError('Please fill all fields')
-      return
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!firstName || !lastName || !email) {
+      setError("Please fill all fields");
+      return;
     }
-    setError('')
-    addStudent({ name, email, course })
-    setName('')
-    setEmail('')
-    setCourse('')
-    setPage('students')
-  }
+    setError("");
+    try {
+      await addStudent({
+        firstName,
+        lastName,
+        email,
+        course: course || undefined,
+      });
+      setPage("students");
+    } catch (requestError) {
+      setError(requestError.message);
+    }
+  };
 
   return (
     <div className="form-page">
@@ -27,11 +34,20 @@ export default function AddStudent({ addStudent, setPage }) {
         {error && <div className="error">{error}</div>}
         <form onSubmit={handleSubmit}>
           <div className="form-group">
-            <label>Full Name</label>
+            <label>First Name</label>
             <input
               type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
+              value={firstName}
+              onChange={(e) => setFirstName(e.target.value)}
+              required
+            />
+          </div>
+          <div className="form-group">
+            <label>Last Name</label>
+            <input
+              type="text"
+              value={lastName}
+              onChange={(e) => setLastName(e.target.value)}
               required
             />
           </div>
@@ -50,7 +66,6 @@ export default function AddStudent({ addStudent, setPage }) {
               type="text"
               value={course}
               onChange={(e) => setCourse(e.target.value)}
-              required
             />
           </div>
           <button type="submit" className="btn btn-primary btn-block">
@@ -58,11 +73,15 @@ export default function AddStudent({ addStudent, setPage }) {
           </button>
         </form>
         <p className="form-footer">
-          <button type="button" className="link" onClick={() => setPage('students')}>
+          <button
+            type="button"
+            className="link"
+            onClick={() => setPage("students")}
+          >
             Back to list
           </button>
         </p>
       </div>
     </div>
-  )
+  );
 }

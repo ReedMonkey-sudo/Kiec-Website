@@ -1,19 +1,17 @@
-export default function Navbar({ page, setPage, user, setUser }) {
+export default function Navbar({ page, setPage, user, onLogout }) {
   const handleLogout = () => {
-    setUser(null)
-    setPage('home')
-  }
+    void onLogout();
+  };
 
   return (
     <nav className="navbar">
       <div className="navbar-brand">KIEC</div>
       <div className="navbar-menu">
-
         {!user && (
           <>
             <button
-              className={`nav-link ${page === 'login' ? 'active' : ''}`}
-              onClick={() => setPage('login')}
+              className={`nav-link ${page === "login" ? "active" : ""}`}
+              onClick={() => setPage("login")}
             >
               Login
             </button>
@@ -22,8 +20,8 @@ export default function Navbar({ page, setPage, user, setUser }) {
         {user && (
           <>
             <button
-              className={`nav-link ${page === 'students' ? 'active' : ''}`}
-              onClick={() => setPage('students')}
+              className={`nav-link ${page === "students" ? "active" : ""}`}
+              onClick={() => setPage("students")}
             >
               Students
             </button>
@@ -34,5 +32,5 @@ export default function Navbar({ page, setPage, user, setUser }) {
         )}
       </div>
     </nav>
-  )
+  );
 }

@@ -1,20 +1,25 @@
-import { useState } from 'react'
+import { useState } from "react";
+import { api } from "../lib/api.js";
 
-export default function Login({ setPage, setUser }) {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
+export default function Login({ setPage, onAuthenticated }) {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
 
-  const handleSubmit = (e) => {
-    e.preventDefault()
+  const handleSubmit = async (e) => {
+    e.preventDefault();
     if (!email || !password) {
-      setError('Please fill all fields')
-      return
+      setError("Please fill all fields");
+      return;
     }
-    setError('')
-    setUser({ email })
-    setPage('students')
-  }
+    setError("");
+    try {
+      const user = await api.login({ email, password });
+      onAuthenticated(user);
+    } catch (requestError) {
+      setError(requestError.message);
+    }
+  };
 
   return (
     <div className="auth-page">
@@ -45,12 +50,16 @@ export default function Login({ setPage, setUser }) {
           </button>
         </form>
         <p className="auth-footer">
-          Don't have an account?{' '}
-          <button type="button" className="link" onClick={() => setPage('register')}>
+          Don't have an account?{" "}
+          <button
+            type="button"
+            className="link"
+            onClick={() => setPage("register")}
+          >
             Register
           </button>
         </p>
       </div>
     </div>
-  )
+  );
 }

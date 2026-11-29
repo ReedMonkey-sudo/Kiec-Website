@@ -1,4 +1,4 @@
-export default function Home({ setPage }) {
+export default function Home({ setPage, user }) {
   return (
     <section className="home" aria-labelledby="home-title">
       <div className="home-copy">
@@ -12,9 +12,9 @@ export default function Home({ setPage }) {
         </p>
         <button
           className="btn btn-primary home-action"
-          onClick={() => setPage('students')}
+          onClick={() => setPage(user ? "students" : "login")}
         >
-          View Students
+          {user ? "View Students" : "Log in to continue"}
         </button>
       </div>
       <div className="home-visual">
@@ -25,5 +25,5 @@ export default function Home({ setPage }) {
         />
       </div>
     </section>
-  )
+  );
 }

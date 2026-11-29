@@ -1,13 +1,29 @@
-export default function StudentList({ students, setPage, deleteStudent }) {
+export default function StudentList({
+  students,
+  loading,
+  error,
+  setPage,
+  deleteStudent,
+  canCreate,
+  canDelete,
+}) {
   return (
     <div className="students-page">
       <div className="page-header">
         <h1>Student List</h1>
-        <button className="btn btn-primary" onClick={() => setPage('add-student')}>
-          Add Student
-        </button>
+        {canCreate && (
+          <button
+            className="btn btn-primary"
+            onClick={() => setPage("add-student")}
+          >
+            Add Student
+          </button>
+        )}
       </div>
-      {students.length === 0 ? (
+      {error && <div className="error">{error}</div>}
+      {loading ? (
+        <p>Loading students…</p>
+      ) : students.length === 0 ? (
         <p className="empty">No students yet. Add your first student.</p>
       ) : (
         <table className="students-table">
@@ -22,16 +38,22 @@ export default function StudentList({ students, setPage, deleteStudent }) {
           <tbody>
             {students.map((s) => (
               <tr key={s.id}>
-                <td>{s.name}</td>
-                <td>{s.email}</td>
-                <td>{s.course}</td>
                 <td>
-                  <button
-                    className="btn-delete"
-                    onClick={() => deleteStudent(s.id)}
-                  >
-                    Delete
-                  </button>
+                  {[s.firstName, s.middleName, s.lastName]
+                    .filter(Boolean)
+                    .join(" ") || "—"}
+                </td>
+                <td>{s.email}</td>
+                <td>{s.course ?? "—"}</td>
+                <td>
+                  {canDelete && (
+                    <button
+                      className="btn-delete"
+                      onClick={() => deleteStudent(s.id)}
+                    >
+                      Delete
+                    </button>
+                  )}
                 </td>
               </tr>
             ))}
@@ -39,5 +61,5 @@ export default function StudentList({ students, setPage, deleteStudent }) {
         </table>
       )}
     </div>
-  )
+  );
 }

@@ -1,21 +1,25 @@
-import { useState } from 'react'
+import { useState } from "react";
+import { api } from "../lib/api.js";
 
-export default function Register({ setPage, setUser }) {
-  const [name, setName] = useState('')
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
+export default function Register({ setPage, onAuthenticated }) {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
 
-  const handleSubmit = (e) => {
-    e.preventDefault()
-    if (!name || !email || !password) {
-      setError('Please fill all fields')
-      return
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!email || !password) {
+      setError("Please fill all fields");
+      return;
     }
-    setError('')
-    setUser({ name, email })
-    setPage('students')
-  }
+    setError("");
+    try {
+      const user = await api.register({ email, password });
+      onAuthenticated(user);
+    } catch (requestError) {
+      setError(requestError.message);
+    }
+  };
 
   return (
     <div className="auth-page">
@@ -23,15 +27,6 @@ export default function Register({ setPage, setUser }) {
         <h2>Register</h2>
         {error && <div className="error">{error}</div>}
         <form onSubmit={handleSubmit}>
-          <div className="form-group">
-            <label>Full Name</label>
-            <input
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-            />
-          </div>
           <div className="form-group">
             <label>Email</label>
             <input
@@ -55,12 +50,16 @@ export default function Register({ setPage, setUser }) {
           </button>
         </form>
         <p className="auth-footer">
-          Already have an account?{' '}
-          <button type="button" className="link" onClick={() => setPage('login')}>
+          Already have an account?{" "}
+          <button
+            type="button"
+            className="link"
+            onClick={() => setPage("login")}
+          >
             Login
           </button>
         </p>
       </div>
     </div>
-  )
+  );
 }

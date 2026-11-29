@@ -1,16 +1,42 @@
-# React + Vite
+# KIEC Student Management Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A React, TypeScript, Tailwind CSS, and Vite frontend for the KIEC Student Management System.
 
-Currently, two official plugins are available:
+## Requirements
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Node.js 20 or newer
+- A running backend API
 
-## React Compiler
+## Setup
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```powershell
+Copy-Item .env.example .env
+npm.cmd install
+npm.cmd run dev
+```
 
-## Expanding the ESLint configuration
+Set `VITE_API_URL` in `.env` to the backend API base URL. The default is:
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```text
+VITE_API_URL=http://localhost:3000/api/v1
+```
+
+## Commands
+
+```powershell
+npm.cmd run dev
+npm.cmd run typecheck
+npm.cmd run build
+npm.cmd run lint
+npm.cmd run preview
+```
+
+## Architecture
+
+- `src/components` - shared layout and protected routes
+- `src/features` - dynamic form implementation
+- `src/hooks` - TanStack Query hooks
+- `src/services` - Axios API services
+- `src/stores` - Zustand stores
+- `src/types` - shared strict TypeScript types
+- `src/pages` - route-level pages
