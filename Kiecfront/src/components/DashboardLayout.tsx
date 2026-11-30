@@ -4,8 +4,6 @@ import {
   Users,
   UserCog,
   Settings,
-  Layers3,
-  FileText,
   Bell,
   LogOut,
   Menu,
@@ -18,7 +16,6 @@ import { useUiStore } from '../stores/uiStore';
 const baseItems = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/students', label: 'Students', icon: Users },
-  { to: '/applications', label: 'Applications', icon: FileText },
 ];
 
 export default function DashboardLayout() {
@@ -30,7 +27,6 @@ export default function DashboardLayout() {
   const items = [...baseItems];
   if (user?.role === 'ADMIN') {
     items.push(
-      { to: '/fields', label: 'Field Builder', icon: Layers3 },
       { to: '/staff', label: 'Staff', icon: UserCog },
       { to: '/settings', label: 'Settings', icon: Settings },
     );
@@ -56,7 +52,7 @@ export default function DashboardLayout() {
         }`}
       >
         <div className="flex h-16 items-center justify-between px-5">
-          <button className="flex items-center gap-2 font-semibold" onClick={() => navigate('/dashboard')}>
+          <button className="flex items-center gap-2 font-semibold" onClick={() => { setSidebarOpen(false); navigate('/'); }}>
             <span className="grid h-9 w-9 place-items-center rounded-lg bg-blue-600">
               <GraduationCap size={20} />
             </span>

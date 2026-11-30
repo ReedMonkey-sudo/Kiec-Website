@@ -30,6 +30,7 @@ const features = [
 
 export default function HomePage() {
   const user = useAuthStore((state) => state.user);
+  const clearSession = useAuthStore((state) => state.clearSession);
 
   return (
     <div className="min-h-screen overflow-hidden bg-[#f7f9fc] text-slate-900">
@@ -51,12 +52,30 @@ export default function HomePage() {
             <a href="#workflow" className="transition hover:text-slate-950">Workflow</a>
             <a href="#support" className="transition hover:text-slate-950">Support</a>
           </nav>
-          <Link
-            to={user ? '/dashboard' : '/login'}
-            className="rounded-lg bg-slate-950 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
-          >
-            {user ? 'Open workspace' : 'Sign in'}
-          </Link>
+          {user ? (
+            <div className="flex items-center gap-2">
+              <Link
+                to="/dashboard"
+                className="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
+              >
+                Dashboard
+              </Link>
+              <button
+                type="button"
+                onClick={clearSession}
+                className="rounded-lg bg-slate-950 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
+              >
+                Logout
+              </button>
+            </div>
+          ) : (
+            <Link
+              to="/login"
+              className="rounded-lg bg-slate-950 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
+            >
+              Sign in
+            </Link>
+          )}
         </div>
       </header>
 

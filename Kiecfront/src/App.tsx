@@ -10,6 +10,7 @@ import RegisterPage from './pages/RegisterPage';
 import DashboardPage from './pages/DashboardPage';
 import StudentsPage from './pages/StudentsPage';
 import StudentDetailPage from './pages/StudentDetailPage';
+import StaffDetailPage from './pages/StaffDetailPage';
 import FieldsPage from './pages/FieldsPage';
 import ApplicationsPage from './pages/ApplicationsPage';
 import StaffPage from './pages/StaffPage';
@@ -45,6 +46,7 @@ export default function App() {
               <Route element={<ProtectedRoute roles={['ADMIN']} />}>
                 <Route path="/fields" element={<FieldsPage />} />
                 <Route path="/staff" element={<StaffPage />} />
+                <Route path="/staff/:id" element={<StaffDetailPage />} />
                 <Route path="/settings" element={<SettingsPage />} />
               </Route>
               <Route path="/404" element={<NotFoundPage />} />

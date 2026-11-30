@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Plus, Search } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Eye, Plus, Search } from 'lucide-react';
 import { useStaff, useStaffMutations } from '../hooks/useStaff';
 import type { StaffCreateInput } from '../services/staff.service';
 import { getApiErrorMessage } from '../services/apiClient';
@@ -49,7 +50,11 @@ export default function StaffPage() {
             {staff.map((member) => (
               <div key={member.id} className="flex items-center gap-3 px-5 py-4">
                 <div className="grid h-9 w-9 place-items-center rounded-full bg-slate-900 text-sm font-semibold text-white">{member.firstName.slice(0, 1).toUpperCase()}</div>
-                <div><div className="text-sm font-medium text-slate-900">{[member.firstName, member.lastName].filter(Boolean).join(' ')}</div><div className="text-xs text-slate-500">{member.email} · {member.staffCode}</div></div>
+              <Link to={`/staff/${member.id}`} className="min-w-0 flex-1">
+                <div className="text-sm font-medium text-slate-900 hover:text-blue-600">{[member.firstName, member.lastName].filter(Boolean).join(' ')}</div>
+                <div className="text-xs text-slate-500">{member.email} · {member.staffCode}</div>
+              </Link>
+              <Link to={`/staff/${member.id}`} aria-label={`View ${member.firstName}'s details`} className="rounded-lg border border-slate-300 p-2 text-slate-600 hover:bg-slate-50"><Eye size={16} /></Link>
                 <button onClick={() => void mutations.remove.mutateAsync(member.id)} className="ml-auto rounded-lg border border-red-200 px-3 py-2 text-xs text-red-600">Delete</button>
               </div>
             ))}
