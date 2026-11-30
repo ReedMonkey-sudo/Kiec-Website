@@ -1,10 +1,20 @@
 import { create } from 'zustand';
-import type { User } from '../types/api';
+import type { AdminAccount, StaffAccount, UserRole } from '../types/api';
+
+export interface AuthUser {
+  id: number;
+  email: string;
+  role: UserRole;
+  firstName?: string | null;
+  lastName?: string | null;
+}
 
 interface AuthState {
-  user: User | null;
+  user: AuthUser | null;
   accessToken: string | null;
-  setSession: (user: User, accessToken: string) => void;
+  setAdminSession: (admin: AdminAccount, accessToken: string) => void;
+  setStaffSession: (staff: StaffAccount, accessToken: string) => void;
+  setSession: (user: AuthUser, accessToken: string) => void;
   clearSession: () => void;
   restoreSession: () => void;
 }
@@ -15,6 +25,24 @@ const ACCESS_TOKEN_KEY = 'kiec_access_token';
 export const useAuthStore = create<AuthState>((set) => ({
   user: null,
   accessToken: null,
+  setAdminSession: (admin, accessToken) => {
+    const user: AuthUser = { id: admin.id, email: admin.email, role: 'ADMIN' };
+    sessionStorage.setItem(USER_KEY, JSON.stringify(user));
+    sessionStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
+    set({ user, accessToken });
+  },
+  setStaffSession: (staff, accessToken) => {
+    const user: AuthUser = {
+      id: staff.id,
+      email: staff.email,
+      role: 'STAFF',
+      firstName: staff.firstName,
+      lastName: staff.lastName,
+    };
+    sessionStorage.setItem(USER_KEY, JSON.stringify(user));
+    sessionStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
+    set({ user, accessToken });
+  },
   setSession: (user, accessToken) => {
     sessionStorage.setItem(USER_KEY, JSON.stringify(user));
     sessionStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
@@ -34,7 +62,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       return;
     }
     try {
-      set({ user: JSON.parse(rawUser) as User, accessToken });
+      set({ user: JSON.parse(rawUser) as AuthUser, accessToken });
     } catch {
       set({ user: null, accessToken: null });
     }

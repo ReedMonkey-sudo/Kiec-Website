@@ -1,20 +1,16 @@
-import type { AuthResponse, User } from '../types/api';
+import type { AdminLoginResponse, StaffLoginResponse } from '../types/api';
 import { apiClient, unwrap } from './apiClient';
 
 export const authService = {
-  async login(email: string, password: string) {
-    const response = await apiClient.post('/auth/login', { email, password });
-    return unwrap<AuthResponse>(response);
+  async createInitialAdmin(email: string, password: string) {
+    await apiClient.post('/admin', { email, password });
   },
-  async register(email: string, password: string) {
-    const response = await apiClient.post('/auth/register', { email, password });
-    return unwrap<AuthResponse>(response);
+  async loginAdmin(email: string, password: string) {
+    const response = await apiClient.post('/admin/login', { email, password });
+    return unwrap<AdminLoginResponse>(response);
   },
-  async me() {
-    const response = await apiClient.get('/auth/me');
-    return unwrap<{ user: User }>(response).user;
-  },
-  async logout(refreshToken: string) {
-    await apiClient.post('/auth/logout', { refreshToken });
+  async loginStaff(email: string, password: string) {
+    const response = await apiClient.post('/staff/login', { email, password });
+    return unwrap<StaffLoginResponse>(response);
   },
 };

@@ -14,7 +14,6 @@ import {
 } from 'lucide-react';
 import { useAuthStore } from '../stores/authStore';
 import { useUiStore } from '../stores/uiStore';
-import { authService } from '../services/auth.service';
 
 const baseItems = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -38,13 +37,8 @@ export default function DashboardLayout() {
   }
 
   const logout = async () => {
-    const refreshToken = sessionStorage.getItem('kiec_refresh_token');
-    try {
-      if (refreshToken) await authService.logout(refreshToken);
-    } finally {
-      clearSession();
-      navigate('/login', { replace: true });
-    }
+    clearSession();
+    navigate('/login', { replace: true });
   };
 
   return (

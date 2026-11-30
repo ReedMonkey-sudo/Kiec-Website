@@ -6,7 +6,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { GraduationCap, LoaderCircle } from 'lucide-react';
 import { authService } from '../services/auth.service';
 import { useAuthStore } from '../stores/authStore';
-import { getErrorMessage } from '../lib/utils';
+import { getApiErrorMessage } from '../services/apiClient';
 
 const schema = z.object({
   email: z.string().email('Enter a valid email address'),
@@ -20,6 +20,7 @@ export default function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const [serverError, setServerError] = useState('');
+  const [accountType, setAccountType] = useState<'staff' | 'admin'>('staff');
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: { email: '', password: '' },
@@ -30,13 +31,26 @@ export default function LoginPage() {
   const submit = async (values: FormValues) => {
     setServerError('');
     try {
-      const auth = await authService.login(values.email, values.password);
-      sessionStorage.setItem('kiec_refresh_token', auth.refreshToken);
-      setSession(auth.user, auth.accessToken);
+      if (accountType === 'admin') {
+        const auth = await authService.loginAdmin(values.email, values.password);
+        setSession({ id: auth.user.id, email: auth.user.email, role: 'ADMIN' }, auth.token);
+      } else {
+        const auth = await authService.loginStaff(values.email, values.password);
+        setSession(
+          {
+            id: auth.staff.id,
+            email: auth.staff.email,
+            role: 'STAFF',
+            firstName: auth.staff.firstName,
+            lastName: auth.staff.lastName,
+          },
+          auth.token,
+        );
+      }
       const from = (location.state as { from?: Location })?.from?.pathname;
       navigate(from ?? '/dashboard', { replace: true });
     } catch (error) {
-      setServerError(getErrorMessage(error));
+      setServerError(getApiErrorMessage(error, 'Login failed'));
     }
   };
 
@@ -57,6 +71,18 @@ export default function LoginPage() {
           <h2 className="text-2xl font-semibold text-slate-900">Welcome back</h2>
           <p className="mt-1 mb-6 text-sm text-slate-500">Sign in to continue</p>
           {serverError && <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{serverError}</div>}
+          <div className="mb-5 grid grid-cols-2 rounded-lg bg-slate-100 p-1">
+            {(['staff', 'admin'] as const).map((type) => (
+              <button
+                key={type}
+                type="button"
+                onClick={() => setAccountType(type)}
+                className={`rounded-md px-3 py-2 text-sm font-medium ${accountType === type ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}`}
+              >
+                {type === 'staff' ? 'Staff' : 'Admin'}
+              </button>
+            ))}
+          </div>
           <label className="mb-4 block text-sm font-medium text-slate-700">
             Email
             <input className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100" type="email" {...form.register('email')} />

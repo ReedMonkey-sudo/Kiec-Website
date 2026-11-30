@@ -9,7 +9,7 @@ export default function DashboardPage() {
   const students = data?.items ?? [];
   const cards = [
     { label: 'Total students', value: students.length, icon: Users, color: 'bg-blue-50 text-blue-700' },
-    { label: 'Active students', value: students.filter((s) => s.status !== 'INACTIVE').length, icon: UserCheck, color: 'bg-emerald-50 text-emerald-700' },
+    { label: 'Current page', value: data?.page ?? 1, icon: UserCheck, color: 'bg-emerald-50 text-emerald-700' },
     { label: 'Pending applications', value: '—', icon: Clock3, color: 'bg-amber-50 text-amber-700' },
     { label: 'Approved applications', value: '—', icon: FileCheck2, color: 'bg-violet-50 text-violet-700' },
   ];
@@ -44,8 +44,8 @@ export default function DashboardPage() {
           <div className="divide-y divide-slate-100">
             {students.slice(0, 5).map((student) => (
               <Link key={student.id} to={`/students/${student.id}`} className="flex items-center justify-between px-5 py-3 hover:bg-slate-50">
-                <div><div className="font-medium text-slate-900">{[student.firstName, student.middleName, student.lastName].filter(Boolean).join(' ')}</div><div className="text-sm text-slate-500">{student.email}</div></div>
-                <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700">{student.status ?? 'Active'}</span>
+                <div><div className="font-medium text-slate-900">{student.username}</div><div className="text-sm text-slate-500">{student.email}</div></div>
+                <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700">{student.preferredStudyLevel ?? 'Student'}</span>
               </Link>
             ))}
           </div>

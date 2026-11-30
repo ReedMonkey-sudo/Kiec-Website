@@ -1,29 +1,24 @@
-import type { Student } from '../types/api';
+import type { PaginatedResponse, Student, StudentCreateInput } from '../types/api';
 import { apiClient, unwrap } from './apiClient';
 
-interface StudentListResponse {
-  items: Student[];
-  pagination?: { page: number; limit: number; total: number };
-}
-
 export const studentsService = {
-  async list(params?: Record<string, string | number>) {
-    const response = await apiClient.get('/students', { params });
-    return unwrap<StudentListResponse>(response);
+  async list(params: { page?: number; limit?: number } = {}) {
+    const response = await apiClient.get('/user', { params });
+    return unwrap<PaginatedResponse<Student>>(response);
   },
-  async get(id: string) {
-    const response = await apiClient.get(`/students/${encodeURIComponent(id)}`);
-    return unwrap<{ student: Student }>(response).student;
+  async get(id: number) {
+    const response = await apiClient.get(`/user/${encodeURIComponent(id)}`);
+    return unwrap<Student>(response);
   },
-  async create(student: Partial<Student> & { firstName: string; lastName: string; email: string }) {
-    const response = await apiClient.post('/students', student);
-    return unwrap<{ student: Student }>(response).student;
+  async create(student: StudentCreateInput) {
+    const response = await apiClient.post('/user', student);
+    return unwrap<Student>(response);
   },
-  async update(id: string, changes: Partial<Student>) {
-    const response = await apiClient.patch(`/students/${encodeURIComponent(id)}`, changes);
-    return unwrap<{ student: Student }>(response).student;
+  async update(id: number, changes: Partial<Student>) {
+    const response = await apiClient.patch(`/user/${encodeURIComponent(id)}`, changes);
+    return unwrap<Student>(response);
   },
-  async remove(id: string) {
-    await apiClient.delete(`/students/${encodeURIComponent(id)}`);
+  async remove(id: number) {
+    await apiClient.delete(`/user/${encodeURIComponent(id)}`);
   },
 };

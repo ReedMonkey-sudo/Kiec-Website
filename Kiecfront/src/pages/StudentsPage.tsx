@@ -6,22 +6,28 @@ import { useAuthStore } from '../stores/authStore';
 
 export default function StudentsPage() {
   const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
   const [creating, setCreating] = useState(false);
-  const [form, setForm] = useState({ firstName: '', lastName: '', email: '', course: '' });
+  const [form, setForm] = useState({ username: '', email: '', phone: '' });
   const user = useAuthStore((state) => state.user);
-  const { data, isLoading, error } = useStudents(search ? { search } : undefined);
+  const { data, isLoading, error } = useStudents({ page, limit: 20 });
   const mutations = useStudentMutations();
   const students = data?.items ?? [];
+  const visibleStudents = search
+    ? students.filter((student) =>
+        [student.username, student.email, student.phone]
+          .join(' ')
+          .toLowerCase()
+          .includes(search.toLowerCase()),
+      )
+    : students;
   const canCreate = user?.role === 'ADMIN' || user?.role === 'STAFF';
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
-    await mutations.create.mutateAsync({
-      ...form,
-      course: form.course || undefined,
-    });
+    await mutations.create.mutateAsync(form);
     setCreating(false);
-    setForm({ firstName: '', lastName: '', email: '', course: '' });
+    setForm({ username: '', email: '', phone: '' });
   };
 
   return (
@@ -39,14 +45,14 @@ export default function StudentsPage() {
         {isLoading ? <div className="p-8 text-center text-sm text-slate-500">Loading students...</div> : students.length === 0 ? <div className="p-10 text-center text-sm text-slate-500">No students found.</div> : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-5 py-3">Student</th><th className="px-5 py-3">Email</th><th className="px-5 py-3">Course</th><th className="px-5 py-3">Status</th><th className="px-5 py-3 text-right">Actions</th></tr></thead>
+                <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-5 py-3">Student</th><th className="px-5 py-3">Email</th><th className="px-5 py-3">Phone</th><th className="px-5 py-3">Preferred course</th><th className="px-5 py-3 text-right">Actions</th></tr></thead>
               <tbody className="divide-y divide-slate-100">
-                {students.map((student) => (
+                  {visibleStudents.map((student) => (
                   <tr key={student.id} className="hover:bg-slate-50">
-                    <td className="px-5 py-4 font-medium text-slate-900">{[student.firstName, student.middleName, student.lastName].filter(Boolean).join(' ')}</td>
+                      <td className="px-5 py-4 font-medium text-slate-900">{student.username}</td>
                     <td className="px-5 py-4 text-slate-600">{student.email}</td>
-                    <td className="px-5 py-4 text-slate-600">{student.course ?? '—'}</td>
-                    <td className="px-5 py-4"><span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700">{student.status ?? 'Active'}</span></td>
+                      <td className="px-5 py-4 text-slate-600">{student.phone}</td>
+                      <td className="px-5 py-4 text-slate-600">{student.preferredCourse ?? '—'}</td>
                     <td className="px-5 py-4"><div className="flex justify-end gap-1"><Link to={`/students/${student.id}`} className="rounded-md p-2 text-slate-500 hover:bg-slate-100" aria-label="View student"><Eye size={17} /></Link>{user?.role === 'ADMIN' && <button onClick={() => void mutations.remove.mutateAsync(student.id)} className="rounded-md p-2 text-red-500 hover:bg-red-50" aria-label="Delete student"><Trash2 size={17} /></button>}</div></td>
                   </tr>
                 ))}
@@ -55,15 +61,22 @@ export default function StudentsPage() {
           </div>
         )}
       </div>
+      {data && data.totalPages > 1 && (
+        <div className="mt-4 flex justify-end gap-2">
+          <button disabled={page <= 1} onClick={() => setPage((current) => current - 1)} className="rounded-lg border border-slate-300 px-3 py-2 text-sm disabled:opacity-40">Previous</button>
+          <span className="px-2 py-2 text-sm text-slate-500">{page} / {data.totalPages}</span>
+          <button disabled={page >= data.totalPages} onClick={() => setPage((current) => current + 1)} className="rounded-lg border border-slate-300 px-3 py-2 text-sm disabled:opacity-40">Next</button>
+        </div>
+      )}
       {creating && (
         <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/30 p-4">
           <form onSubmit={submit} className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
             <h2 className="mb-5 text-lg font-semibold text-slate-900">Add student</h2>
             <div className="grid grid-cols-2 gap-3">
-              {(['firstName', 'lastName', 'email', 'course'] as const).map((field) => (
-                <label key={field} className={`text-sm font-medium text-slate-700 ${field === 'email' || field === 'course' ? 'col-span-2' : ''}`}>
-                  {field === 'firstName' ? 'First name' : field === 'lastName' ? 'Last name' : field[0].toUpperCase() + field.slice(1)}
-                  <input required={field !== 'course'} type={field === 'email' ? 'email' : 'text'} value={form[field]} onChange={(event) => setForm((current) => ({ ...current, [field]: event.target.value }))} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 outline-none focus:border-blue-600" />
+              {(['username', 'email', 'phone'] as const).map((field) => (
+                <label key={field} className={`text-sm font-medium text-slate-700 ${field !== 'username' ? 'col-span-2' : ''}`}>
+                  {field === 'username' ? 'Student name' : field[0].toUpperCase() + field.slice(1)}
+                  <input required type={field === 'email' ? 'email' : 'text'} value={form[field]} onChange={(event) => setForm((current) => ({ ...current, [field]: event.target.value }))} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 outline-none focus:border-blue-600" />
                 </label>
               ))}
             </div>

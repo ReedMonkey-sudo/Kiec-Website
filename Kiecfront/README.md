@@ -18,7 +18,7 @@ npm.cmd run dev
 Set `VITE_API_URL` in `.env` to the backend API base URL. The default is:
 
 ```text
-VITE_API_URL=http://localhost:3000/api/v1
+VITE_API_URL=http://localhost:9000/api
 ```
 
 ## Commands
