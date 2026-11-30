@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { GraduationCap, LoaderCircle } from 'lucide-react';
 import { authService } from '../services/auth.service';
 import { useAuthStore } from '../stores/authStore';
@@ -96,6 +96,12 @@ export default function LoginPage() {
           <button disabled={form.formState.isSubmitting} className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60">
             {form.formState.isSubmitting && <LoaderCircle className="animate-spin" size={17} />} Sign in
           </button>
+          <p className="mt-4 text-center text-sm text-slate-500">
+            No admin account yet?{' '}
+            <Link className="font-medium text-blue-600 hover:text-blue-700" to="/register">
+              Create initial admin
+            </Link>
+          </p>
         </form>
       </div>
     </div>
