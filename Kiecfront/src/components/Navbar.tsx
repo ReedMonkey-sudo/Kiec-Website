@@ -1,4 +1,11 @@
-export default function Navbar({ page, setPage, user, onLogout }) {
+interface NavbarProps {
+  page: string;
+  setPage: (page: string) => void;
+  user: { email: string } | null;
+  onLogout: () => void;
+}
+
+export default function Navbar({ page, setPage, user, onLogout }: NavbarProps) {
   const handleLogout = () => {
     void onLogout();
   };

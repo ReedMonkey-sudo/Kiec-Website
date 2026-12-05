@@ -1,13 +1,18 @@
 import { useState } from "react";
 
-export default function AddStudent({ addStudent, setPage }) {
+interface AddStudentProps {
+  addStudent: (data: unknown) => Promise<void>;
+  setPage: (page: string) => void;
+}
+
+export default function AddStudent({ addStudent, setPage }: AddStudentProps) {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
   const [course, setCourse] = useState("");
   const [error, setError] = useState("");
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!firstName || !lastName || !email) {
       setError("Please fill all fields");
@@ -23,7 +28,7 @@ export default function AddStudent({ addStudent, setPage }) {
       });
       setPage("students");
     } catch (requestError) {
-      setError(requestError.message);
+      setError(requestError instanceof Error ? requestError.message : String(requestError));
     }
   };
 

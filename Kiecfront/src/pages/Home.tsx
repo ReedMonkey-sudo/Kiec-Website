@@ -1,4 +1,9 @@
-export default function Home({ setPage, user }) {
+interface HomeProps {
+  setPage: (page: string) => void;
+  user: { email: string } | null;
+}
+
+export default function Home({ setPage, user }: HomeProps) {
   return (
     <section className="home" aria-labelledby="home-title">
       <div className="home-copy">

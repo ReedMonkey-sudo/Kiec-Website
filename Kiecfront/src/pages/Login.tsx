@@ -1,12 +1,17 @@
 import { useState } from "react";
 import { api } from "../lib/api.js";
 
-export default function Login({ setPage, onAuthenticated }) {
+interface LoginProps {
+  setPage: (page: string) => void;
+  onAuthenticated: (user: unknown) => void;
+}
+
+export default function Login({ setPage, onAuthenticated }: LoginProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email || !password) {
       setError("Please fill all fields");
@@ -17,7 +22,7 @@ export default function Login({ setPage, onAuthenticated }) {
       const user = await api.login({ email, password });
       onAuthenticated(user);
     } catch (requestError) {
-      setError(requestError.message);
+      setError(requestError instanceof Error ? requestError.message : String(requestError));
     }
   };
 

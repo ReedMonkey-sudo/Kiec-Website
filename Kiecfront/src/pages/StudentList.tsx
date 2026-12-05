@@ -1,3 +1,22 @@
+interface Student {
+  id: number | string;
+  firstName?: string | null;
+  middleName?: string | null;
+  lastName?: string | null;
+  email: string;
+  course?: string | null;
+}
+
+interface StudentListProps {
+  students: Student[];
+  loading: boolean;
+  error: string | null;
+  setPage: (page: string) => void;
+  deleteStudent: (id: number | string) => void;
+  canCreate: boolean;
+  canDelete: boolean;
+}
+
 export default function StudentList({
   students,
   loading,
@@ -6,7 +25,7 @@ export default function StudentList({
   deleteStudent,
   canCreate,
   canDelete,
-}) {
+}: StudentListProps) {
   return (
     <div className="students-page">
       <div className="page-header">
